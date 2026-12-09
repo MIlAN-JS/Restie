@@ -1,20 +1,22 @@
 import { Request, Response } from "express";
 import { Profile } from "passport-google-oauth20";
 import User from "../models/user.model.js";
+import env from "../config/env.config.js";
+import { AUTH_COOKIE_NAME, authCookieOptions, signToken } from "../utils/token.util.js";
 
-type GoogleUser = Pick<Profile, "id" | "displayName" | "name" | "emails" | "photos">; 
+type GoogleUser = Pick<Profile, "id" | "displayName" | "name" | "emails" | "photos">;
 
-  const googleCallbackController = async (req: Request, res: Response) => {
+const googleCallbackController = async (req: Request, res: Response) => {
   try {
     const googleUser = req.user as GoogleUser | undefined;
 
     if (!googleUser) {
-      return res.status(401).json({ message: "Google authentication failed" });
+      return res.redirect(`${env.CLIENT_URL}/login?error=google_auth_failed`);
     }
 
     const email = googleUser.emails?.[0]?.value;
     if (!email) {
-      return res.status(400).json({ message: "No email found in Google profile" });
+      return res.redirect(`${env.CLIENT_URL}/login?error=no_email`);
     }
 
     let user = await User.findOne({ googleId: googleUser.id });
@@ -28,8 +30,26 @@ type GoogleUser = Pick<Profile, "id" | "displayName" | "name" | "emails" | "phot
       });
     }
 
+    const token = signToken({ userId: user._id.toString() });
+
+    res.cookie(AUTH_COOKIE_NAME, token, authCookieOptions);
+    return res.redirect(env.CLIENT_URL);
+  } catch (error) {
+    console.error("Google callback error:", error);
+    return res.redirect(`${env.CLIENT_URL}/login?error=server_error`);
+  }
+};
+
+const getMeController = async (req: Request, res: Response) => {
+  try {
+    const user = await User.findById(req.userId);
+
+    if (!user) {
+      res.clearCookie(AUTH_COOKIE_NAME, { ...authCookieOptions, maxAge: undefined });
+      return res.status(401).json({ message: "User not found" });
+    }
+
     return res.status(200).json({
-      message: "Google login successful",
       user: {
         id: user._id,
         name: user.name,
@@ -38,14 +58,19 @@ type GoogleUser = Pick<Profile, "id" | "displayName" | "name" | "emails" | "phot
       },
     });
   } catch (error) {
-    console.error("Google callback error:", error);
+    console.error("Get me error:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };
 
- const authFailure = (_req: Request, res: Response) => {
-  res.status(401).json({ message: "Google login failed" });
+
+const logoutController = (_req: Request, res: Response) => {
+  res.clearCookie(AUTH_COOKIE_NAME, { ...authCookieOptions, maxAge: undefined });
+  return res.status(200).json({ message: "Logged out successfully" });
 };
 
+const authFailure = (_req: Request, res: Response) => {
+  res.redirect(`${env.CLIENT_URL}/login?error=google_auth_failed`);
+};
 
-export { googleCallbackController, authFailure };
+export { googleCallbackController, getMeController, logoutController, authFailure };

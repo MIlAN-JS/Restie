@@ -1,34 +1,33 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+const required = [
+    "PORT",
+    "MONGODB_URI",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GOOGLE_CALLBACK_URL",
+    "JWT_SECRET",
+    "CLIENT_URL",
+] as const;
 
-if (!process.env.PORT) {
-    throw new Error("PORT is not defined in the environment variables.");
-}
-
-if (!process.env.MONGODB_URI) {
-    throw new Error("MONGODB_URI is not defined in the environment variables.");
-}
-
-if (!process.env.GOOGLE_CLIENT_ID) {
-    throw new Error("GOOGLE_CLIENT_ID is not defined in the environment variables.");
-}
-
-if (!process.env.GOOGLE_CLIENT_SECRET) {
-    throw new Error("GOOGLE_CLIENT_SECRET is not defined in the environment variables.");
-}
-
-if (!process.env.GOOGLE_CALLBACK_URL) {
-    throw new Error("GOOGLE_CALLBACK_URL is not defined in the environment variables.");
+for (const key of required) {
+    if (!process.env[key]) {
+        throw new Error(`${key} is not defined in the environment variables.`);
+    }
 }
 
 const env = {
     PORT: process.env.PORT || 3000,
-    MONGODB_URI: process.env.MONGODB_URI,
-    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-    GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
-}
-
+  
+    MONGODB_URI: process.env.MONGODB_URI as string,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
+    GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL as string,
+    JWT_SECRET: process.env.JWT_SECRET as string,
+    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
+    CLIENT_URL: process.env.CLIENT_URL as string,
+    NODE_ENV : process.env.NODE_ENV || "development",
+};
 
 export default env;
