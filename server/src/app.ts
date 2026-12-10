@@ -5,6 +5,7 @@ import cors from "cors";
 import passport from "./config/passport.config.js";
 import env from "./config/env.config.js";
 import authRoutes from "./routes/auth.routes.js";
+import menuRoutes from "./routes/menu.routes.js";
 
 const app = express();
 
@@ -30,5 +31,6 @@ app.get("/", (_req: Request, res: Response) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/menu", menuRoutes);
 
 export default app;
