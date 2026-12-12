@@ -1,11 +1,7 @@
-import React from 'react'
+import { Outlet } from "react-router";
 
 const App = () => {
-  return (
-    <div className='bg-amber-500'>
-      hello world
-    </div>
-  )
-}
+  return <Outlet />;
+};
 
-export default App
+export default App;
