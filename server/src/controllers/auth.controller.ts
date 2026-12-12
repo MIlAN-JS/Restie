@@ -42,6 +42,7 @@ const googleCallbackController = async (req: Request, res: Response) => {
 
 const getMeController = async (req: Request, res: Response) => {
   try {
+    console.log("========== GET ME CONTROLLER EXECUTED ==========");
     const user = await User.findById(req.userId);
 
     if (!user) {
